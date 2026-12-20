@@ -1,0 +1,9 @@
+{
+  "name": "nurselearn-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open-source local-first learning workspace for nursing students",
+  "scripts": { "test": "node --test tests/*.test.js", "start": "python3 -m http.server 8000" },
+  "license": "MIT"
+}

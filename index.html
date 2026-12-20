@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Espace de révision libre et local pour les étudiants en soins infirmiers">
+  <meta name="theme-color" content="#183c3b">
+  <title>NurseLearn AI — Mes révisions</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard"><span class="brand-mark" aria-hidden="true">✚</span><span>NurseLearn <small>AI</small></span></a>
+    <p class="side-label">ESPACE ÉTUDIANT</p>
+    <nav aria-label="Navigation principale">
+      <button data-view="dashboard" class="nav active"><span aria-hidden="true">◉</span> Tableau de bord</button>
+      <button data-view="notes" class="nav"><span aria-hidden="true">▤</span> Mes cours</button>
+      <button data-view="cards" class="nav"><span aria-hidden="true">▱</span> Flashcards</button>
+      <button data-view="practice" class="nav"><span aria-hidden="true">✓</span> Révisions</button>
+    </nav>
+    <div class="side-bottom"><p>Vos données restent dans ce navigateur.</p><button id="backup-button" class="nav">↓ Exporter mes données</button><button id="restore-button" class="nav">↑ Importer mes données</button><input id="restore-file" type="file" accept=".json,application/json" hidden></div>
+  </aside>
+  <main>
+    <header class="topbar"><span id="breadcrumb">Mes révisions</span><span class="version">Version 0.1</span></header>
+    <div class="content">
+      <div id="status" role="status" aria-live="polite"></div>
+      <section id="dashboard" class="view">
+        <p class="eyebrow">Mon espace de travail</p>
+        <h1>Apprendre, une notion à la fois.</h1>
+        <p class="intro">Organise tes cours, crée tes cartes et révise ce que tu as besoin de maîtriser.</p>
+        <div class="hero">
+          <div><h2>Prêt à réviser ?</h2><p id="hero-text">Retrouve les cartes à revoir aujourd'hui.</p><button class="primary pale" data-go="practice">Commencer une session <span aria-hidden="true">→</span></button></div>
+          <div class="hero-art" aria-hidden="true"><div class="paper-sheet rear"></div><div class="paper-sheet front"><span>12</span><strong>Rappel actif</strong><i></i><i></i><b>✓</b></div></div>
+        </div>
+        <div class="metrics">
+          <article><span>Cours enregistrés</span><strong id="metric-notes">0</strong><small>Dans ta bibliothèque</small></article>
+          <article><span>Cartes à revoir</span><strong id="metric-due">0</strong><small>Disponibles aujourd'hui</small></article>
+          <article><span>Réponses correctes</span><strong id="metric-rate">—</strong><small>Sessions cumulées</small></article>
+        </div>
+        <div class="between"><h2>Mes cours</h2><button class="quiet" data-go="notes">Voir tous les cours →</button></div>
+        <div id="recent-notes" class="note-grid"></div>
+      </section>
+      <section id="notes" class="view" hidden>
+        <div class="between"><div><p class="eyebrow">Bibliothèque personnelle</p><h1>Mes cours</h1></div><button id="new-note" class="primary">+ Nouveau cours</button></div>
+        <p class="intro">Ajoute tes notes ou importe un fichier texte. Aucun document n'est envoyé à un serveur.</p>
+        <form id="note-form" class="panel" hidden>
+          <h2 id="note-form-title">Ajouter un cours</h2>
+          <label for="note-title">Titre</label><input id="note-title" required maxlength="100" placeholder="Ex. Anatomie et physiologie">
+          <label for="note-content">Contenu de tes notes</label><textarea id="note-content" rows="8" required maxlength="300000" placeholder="Colle tes propres notes de cours ici…"></textarea>
+          <label for="note-file">Ou importer un fichier (.txt, .md)</label><input id="note-file" type="file" accept=".txt,.md,text/plain,text/markdown">
+          <div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button" class="secondary" id="cancel-note">Annuler</button></div>
+        </form>
+        <div id="notes-list" class="note-grid"></div>
+      </section>
+      <section id="cards" class="view" hidden>
+        <div class="between"><div><p class="eyebrow">Rappel actif</p><h1>Flashcards</h1></div><button id="new-card" class="primary">+ Nouvelle carte</button></div>
+        <p class="intro">Transforme les points importants de tes cours en questions-réponses.</p>
+        <form id="card-form" class="panel" hidden>
+          <h2 id="card-form-title">Ajouter une carte</h2>
+          <label for="card-deck">Matière</label><input id="card-deck" required maxlength="100" placeholder="Ex. Physiologie">
+          <label for="card-question">Question</label><textarea id="card-question" rows="2" required maxlength="2000"></textarea>
+          <label for="card-answer">Réponse</label><textarea id="card-answer" rows="4" required maxlength="4000"></textarea>
+          <div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button" class="secondary" id="cancel-card">Annuler</button></div>
+        </form>
+        <div class="panel compact"><label for="card-filter">Filtrer par matière</label><select id="card-filter"><option value="">Toutes les matières</option></select></div>
+        <div id="cards-list" class="stack"></div>
+      </section>
+      <section id="practice" class="view" hidden>
+        <p class="eyebrow">Répétition espacée</p><h1>Session de révision</h1>
+        <p class="intro">Essaie de répondre de mémoire, révèle la réponse puis évalue-toi.</p>
+        <div class="panel compact"><label for="practice-deck">Matière</label><select id="practice-deck"><option value="">Toutes les matières</option></select>
+        <label class="checkbox"><input type="checkbox" id="all-cards"> Inclure aussi les cartes non échues</label>
+        <button id="start-session" class="primary">Démarrer</button></div>
+        <div id="session" class="panel session" hidden>
+          <div class="between"><span id="session-tag" class="tag"></span><span id="session-count"></span></div>
+          <progress id="session-progress" value="0" max="1"></progress>
+          <h2 id="session-question"></h2>
+          <button id="reveal" class="primary">Afficher la réponse</button>
+          <div id="answer-box" hidden><p id="session-answer"></p><div class="actions"><button id="again" class="secondary">À revoir</button><button id="known" class="primary">Je savais</button></div></div>
+        </div>
+        <div id="session-result" class="panel" hidden></div>
+      </section>
+      <footer>Outil éducatif de révision, non destiné à la prise de décision clinique. N'importe pas de données de patients.</footer>
+    </div>
+  </main>
+</body>
+</html>
